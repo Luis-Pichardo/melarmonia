@@ -1,0 +1,49 @@
+# APK de prueba compilado en GitHub, sin EAS.
+# Se instala como una app aparte («Melarmonía (prueba)», paquete com.luispichardo.melarmonia.prueba)
+# y se firma con una clave de prueba, así que no interfiere con la versión final.
+name: APK de prueba
+
+on:
+  push:
+    branches: [apk-prueba]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Dependencias
+        run: npm ci
+      - name: Identidad de la app de prueba
+        run: |
+          node -e '
+            const fs = require("fs");
+            const c = JSON.parse(fs.readFileSync("app.json"));
+            c.expo.name = "Melarmonía (prueba)";
+            c.expo.android.package = "com.luispichardo.melarmonia.prueba";
+            fs.writeFileSync("app.json", JSON.stringify(c, null, 2));
+          '
+      - name: Proyecto Android
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: Compilar APK
+        working-directory: android
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6g
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Renombrar
+        run: cp android/app/build/outputs/apk/release/app-release.apk Melarmonia-prueba.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Melarmonia-prueba
+          path: Melarmonia-prueba.apk
+          retention-days: 30
