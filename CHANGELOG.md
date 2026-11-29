@@ -20,7 +20,14 @@ Primera versión completa de Melarmonía: un reproductor de música para Android
 - Logo propio de Melarmonía.
 
 ### Añadido en esta versión
+- Pantalla de **Créditos** (antes Licencias), con el desarrollador bien visible y las licencias en letra pequeña al final.
+- Botón **Detener** en el reproductor, para parar la música y vaciar la cola.
 - Pruebas automáticas y comprobaciones en GitHub (tipos, estilo y pruebas).
+
+### Corregido (en las pruebas con el APK de prueba)
+- Al tocar otra canción, la anterior seguía sonando a la vez, y podía quedar música sonando sin controles. Ahora hay una sola lista de reproducción.
+- El APK no compilaba por dos copias de Media3 (unificadas con un plugin de configuración).
+- Una lista vacía mostraba dos botones «Añadir canciones».
 - Guías de publicación y de pruebas en el teléfono.
 
 ## [0.8.0] — Etapa 8: pulido visual y rendimiento

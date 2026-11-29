@@ -47,6 +47,8 @@ Si se puede, prueba con un Android 13 o superior y con uno de Android 12 o infer
 
 ### C. Reproducción
 - [ ] Tocar una canción la reproduce, y al terminar sigue la siguiente.
+- [ ] **Tocar otra canción mientras suena una: solo se oye la nueva** (nunca dos a la vez).
+- [ ] El botón ⏹ del reproductor para la música, quita el mini reproductor y la notificación.
 - [ ] **Reproducir** y **Aleatorio** funcionan en Canciones, álbumes, artistas y listas.
 - [ ] El mini reproductor aparece y abre el reproductor completo.
 - [ ] Pausa, anterior (vuelve al inicio si van más de 3 s), siguiente y barra de progreso.
@@ -84,7 +86,7 @@ Si se puede, prueba con un Android 13 o superior y con uno de Android 12 o infer
 - [ ] El tema oscuro, el claro y el del sistema cambian al instante.
 - [ ] Los 6 colores y el color personalizado (incluido uno muy claro) se ven bien en toda la app.
 - [ ] Excluir una carpeta y la duración mínima actualizan la biblioteca.
-- [ ] La versión dice **1.0.0**; el manual y las licencias se abren.
+- [ ] La versión dice **1.0.0**; el manual y los Créditos se abren.
 
 ### H. Accesibilidad y rendimiento
 - [ ] Con la letra del sistema al máximo, nada importante se corta.

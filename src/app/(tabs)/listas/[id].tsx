@@ -174,14 +174,15 @@ export default function ListaScreen() {
           </View>
         }
         ListEmptyComponent={
+          // El botón "Añadir canciones" ya está arriba: aquí solo va el mensaje.
           <EmptyState
             icon={isFavorites ? 'favorite-border' : 'queue-music'}
             title={isFavorites ? 'Aún no tienes favoritos' : 'Esta lista está vacía'}
             message={
-              isFavorites ? 'Toca ❤ en el reproductor o en el menú ⋮ de una canción.' : undefined
+              isFavorites
+                ? 'Toca ❤ en el reproductor o en el menú ⋮ de una canción.'
+                : 'Toca «Añadir canciones» para empezar.'
             }
-            actionLabel={isFavorites ? undefined : 'Añadir canciones'}
-            onAction={isFavorites ? undefined : addSongs}
           />
         }
         contentContainerStyle={styles.list}

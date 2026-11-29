@@ -131,9 +131,10 @@ export default function AjustesScreen() {
             chevron
           />
           <SettingsRow
-            icon="gavel"
-            label="Licencias"
-            onPress={() => router.push('/ajustes/licencias')}
+            icon="favorite-border"
+            label="Créditos"
+            description="Quién hizo Melarmonía"
+            onPress={() => router.push('/ajustes/creditos')}
             chevron
           />
         </SettingsSection>

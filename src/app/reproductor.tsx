@@ -18,7 +18,7 @@ import { Artwork } from '@/components/library/Artwork';
 import { PlayerControls } from '@/components/player/PlayerControls';
 import { SeekBar } from '@/components/player/SeekBar';
 import { backgroundTone, useArtworkColor } from '@/player/artworkColor';
-import { next, previous, usePlayer } from '@/player/player';
+import { next, previous, stopPlayback, usePlayer } from '@/player/player';
 import { useIsFavorite, usePlaylists } from '@/store/playlists';
 import { openSongMenu } from '@/store/songMenu';
 import { radius, spacing, useTheme } from '@/theme';
@@ -157,6 +157,14 @@ export default function ReproductorScreen() {
             <PlayerControls />
             <View style={styles.bottomRow}>
               <IconButton
+                icon="stop-circle"
+                label="Detener la música y vaciar la cola"
+                onPress={() => {
+                  close();
+                  stopPlayback();
+                }}
+              />
+              <IconButton
                 icon="queue-music"
                 label="Ver la cola"
                 onPress={() => router.push('/cola')}
@@ -181,5 +189,5 @@ const styles = StyleSheet.create({
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   info: { flex: 1, gap: spacing.xxs },
   heart: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  bottomRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: -spacing.xs },
+  bottomRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -spacing.xs },
 });

@@ -19,7 +19,7 @@ import {
 import { create } from 'zustand';
 
 import type { Song } from '@/library/types';
-import { loadPlayback, savePlayback, type RepeatMode } from '@/storage/playback';
+import { clearPlayback, loadPlayback, savePlayback, type RepeatMode } from '@/storage/playback';
 import { storage } from '@/storage/settings';
 import { showToast } from '@/store/toast';
 
@@ -71,7 +71,6 @@ const keysFor = (songs: Song[]) => songs.map(newKey);
 // --- Lista nativa -------------------------------------------------------------
 
 let playlist: AudioPlaylist | null = null;
-let subscriptions: { remove: () => void }[] = [];
 let lockScreenActive = false;
 let audioModeReady = false;
 let consecutiveErrors = 0;
@@ -133,53 +132,78 @@ function activateLockScreen() {
   }
 }
 
-function destroyPlaylist() {
-  subscriptions.forEach((s) => s.remove());
-  subscriptions = [];
-  if (playlist) {
-    try {
-      if (lockScreenActive) playlist.clearLockScreenControls();
-      playlist.destroy();
-    } catch {
-      // ya liberada
-    }
-  }
-  playlist = null;
-  lockScreenActive = false;
-}
-
-/** Crea la lista nativa con la cola actual y la deja en la canción y posición indicadas. */
-async function buildPlaylist(options: { positionSec?: number; autoplay: boolean }) {
-  const { queue, index, repeat } = get();
-  destroyPlaylist();
-  if (queue.length === 0) return;
-
-  await ensureAudioMode();
+/**
+ * La app usa UNA sola lista nativa durante toda su vida.
+ *
+ * Importante: en expo-audio, `AudioPlaylist.destroy()` solo deja de seguir la lista;
+ * su reproductor sigue sonando. Crear una lista nueva por cada canción dejaba la anterior
+ * sonando sin controles (dos canciones a la vez, música "fantasma"). Por eso la lista se
+ * crea una vez y, para cambiar de cola, se pausa, se vacía y se vuelve a llenar.
+ */
+function ensurePlaylist(): AudioPlaylist {
+  if (playlist) return playlist;
   const created = createAudioPlaylist({
-    sources: queue.map((s) => ({ uri: s.uri })),
-    loop: loopFor(repeat),
+    sources: [],
+    loop: loopFor(get().repeat),
     // 1 s basta para la barra de progreso y despierta menos la app en segundo plano.
     updateInterval: 1000,
   });
+  // La lista vive toda la sesión, así que sus avisos no se quitan nunca.
+  created.addListener('playlistStatusUpdate', onStatus);
+  created.addListener('trackChanged', ({ currentIndex }) => onTrackChanged(currentIndex));
   playlist = created;
-  subscriptions = [
-    created.addListener('playlistStatusUpdate', onStatus),
-    created.addListener('trackChanged', ({ currentIndex }) => onTrackChanged(currentIndex)),
-  ];
+  return created;
+}
 
-  if (index > 0) created.skipTo(index);
+/** Carga la cola actual en la lista nativa y la deja en la canción y posición indicadas. */
+async function buildPlaylist(options: { positionSec?: number; autoplay: boolean }) {
+  const { queue, index, repeat } = get();
+  await ensureAudioMode();
+  const native = ensurePlaylist();
+
+  // Primero se detiene y se vacía: nunca puede quedar sonando la cola anterior.
+  native.pause();
+  native.clear();
+  if (queue.length === 0) return;
+
+  for (const song of queue) native.add({ uri: song.uri });
+  native.loop = loopFor(repeat);
+  native.skipTo(index);
   if (options.positionSec && options.positionSec > 0) {
-    await created.seekTo(options.positionSec).catch(() => {});
+    await native.seekTo(options.positionSec).catch(() => {});
   }
   if (options.autoplay) {
     activateLockScreen();
-    created.play();
+    native.play();
   }
+}
+
+/** Detiene la música y vacía la cola (por ejemplo, si se quiere parar del todo). */
+export function stopPlayback() {
+  if (playlist) {
+    playlist.pause();
+    playlist.clear();
+    if (lockScreenActive) playlist.clearLockScreenControls();
+  }
+  lockScreenActive = false;
+  // Sin cola guardada, al reabrir la app no vuelve la última canción.
+  clearPlayback();
+  set({
+    queue: [],
+    keys: [],
+    original: [],
+    index: 0,
+    current: null,
+    playing: false,
+    positionSec: 0,
+  });
 }
 
 function onTrackChanged(currentIndex: number) {
   const { queue } = get();
-  const current = queue[currentIndex] ?? null;
+  // Durante una recarga pueden llegar avisos de la cola anterior: se ignoran.
+  if (currentIndex < 0 || currentIndex >= queue.length) return;
+  const current = queue[currentIndex];
   set({ index: currentIndex, current, positionSec: 0 });
   if (lockScreenActive && current && playlist)
     playlist.updateLockScreenMetadata(metadataFor(current));
