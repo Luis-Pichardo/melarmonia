@@ -62,7 +62,8 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": true
         }
-      ]
+      ],
+      "./plugins/withMedia3Unificado"
     ],
     "experiments": {
       "typedRoutes": true,
