@@ -122,6 +122,11 @@ export default function AjustesScreen() {
             icon="info-outline"
             label="Versión"
             value={Constants.expoConfig?.version ?? '—'}
+            description={
+              typeof Constants.expoConfig?.extra?.compilacion === 'string'
+                ? `Compilación: ${Constants.expoConfig.extra.compilacion}`
+                : undefined
+            }
           />
           <SettingsRow
             icon="menu-book"

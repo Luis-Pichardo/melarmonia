@@ -30,12 +30,15 @@ jobs:
       - name: Dependencias
         run: npm ci
       - name: Identidad de la app de prueba
+        env:
+          COMPILACION: prueba ${{ github.run_number }} · ${{ github.sha }}
         run: |
           node -e '
             const fs = require("fs");
             const c = JSON.parse(fs.readFileSync("app.json"));
             c.expo.name = "Melarmonía (prueba)";
             c.expo.android.package = "com.luispichardo.melarmonia.prueba";
+            c.expo.extra = { ...(c.expo.extra || {}), compilacion: process.env.COMPILACION.slice(0, 22) };
             fs.writeFileSync("app.json", JSON.stringify(c, null, 2));
           '
       - name: Proyecto Android
@@ -46,9 +49,18 @@ jobs:
           GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6g
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
       - name: Renombrar
-        run: cp android/app/build/outputs/apk/release/app-release.apk Melarmonia-prueba.apk
+        # Cada APK lleva su número de compilación, para no confundir versiones en el teléfono.
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "Melarmonia-prueba-${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk Melarmonia-prueba.apk
       - uses: actions/upload-artifact@v4
         with:
+          name: Melarmonia-prueba-${{ github.run_number }}
+          path: Melarmonia-prueba-${{ github.run_number }}.apk
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          # Copia con nombre fijo para la prueba del emulador.
           name: Melarmonia-prueba
           path: Melarmonia-prueba.apk
           retention-days: 30
