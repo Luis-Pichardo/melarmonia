@@ -1,0 +1,19 @@
+# Prueba: tocar varias canciones seguidas solo debe dejar sonando la última.
+appId: com.luispichardo.melarmonia.prueba
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Tono Uno"
+    timeout: 90000
+- takeScreenshot: 01-biblioteca
+# Toques espaciados
+- tapOn: "Tono Uno"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Tono Dos"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Tono Tres"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 02-tras-toques-espaciados

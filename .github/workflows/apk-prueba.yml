@@ -39,7 +39,7 @@ jobs:
         working-directory: android
         env:
           GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6g
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
       - name: Renombrar
         run: cp android/app/build/outputs/apk/release/app-release.apk Melarmonia-prueba.apk
       - uses: actions/upload-artifact@v4
@@ -47,3 +47,52 @@ jobs:
           name: Melarmonia-prueba
           path: Melarmonia-prueba.apk
           retention-days: 30
+
+  verificar:
+    # Prueba en un emulador Android: tocar varias canciones solo deja sonando la última.
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Melarmonia-prueba
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Canciones de prueba
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          for pair in Uno:440 Dos:550 Tres:660; do
+            name=${pair%%:*}; freq=${pair##*:}
+            ffmpeg -loglevel error -f lavfi -i "sine=frequency=$freq:duration=120" \
+              -metadata title="Tono $name" -metadata artist="Prueba" -metadata album="Pruebas" \
+              -q:a 6 "tono-$name.mp3"
+          done
+          ls -la tono-*.mp3
+      - name: Instalar Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Probar en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim
+          script: bash .github/scripts/verificar-reproduccion.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-verificacion
+          path: resultados
+          retention-days: 14
