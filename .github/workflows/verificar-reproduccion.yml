@@ -49,6 +49,13 @@ jobs:
               -metadata title="Tono $name" -metadata artist="Prueba" -metadata album="Pruebas" \
               -q:a 6 "tono-$name.mp3"
           done
+          # 150 canciones más, para probar con una biblioteca y una cola grandes.
+          ffmpeg -loglevel error -f lavfi -i "sine=frequency=300:duration=35" -q:a 9 base.mp3
+          for i in $(seq -w 1 150); do
+            ffmpeg -loglevel error -i base.mp3 -c copy -metadata title="Zeta $i" \
+              -metadata artist="Relleno" -metadata album="Relleno $(( 10#$i % 15 ))" "zeta-$i.mp3"
+          done
+          ls *.mp3 | wc -l
       - name: Instalar Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash

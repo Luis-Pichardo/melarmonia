@@ -26,6 +26,8 @@ titulo_sonando() {
 
 adb shell mkdir -p /sdcard/Music/Pruebas
 adb push tono-*.mp3 /sdcard/Music/Pruebas/
+for f in zeta-*.mp3; do adb push "$f" /sdcard/Music/Pruebas/ >/dev/null 2>&1 || true; done
+echo "Canciones copiadas: $(adb shell ls /sdcard/Music/Pruebas | wc -l)"
 adb shell content call --uri content://media --method scan_volume --arg external_primary || true
 sleep 8
 adb shell pm grant "$PKG" android.permission.READ_MEDIA_AUDIO
