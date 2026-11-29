@@ -1,0 +1,74 @@
+# Repite la prueba del emulador con el último APK de prueba ya compilado,
+# sin volver a compilarlo (al cambiar solo la prueba o a mano).
+name: Verificar reproducción
+
+on:
+  push:
+    branches: [apk-prueba]
+    paths:
+      - .github/scripts/**
+      - .github/maestro/**
+      - .github/workflows/verificar-reproduccion.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Último APK de prueba compilado
+        id: ultimo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --workflow apk-prueba.yml --branch apk-prueba --limit 20 \
+            --json databaseId,conclusion --jq '[.[] | select(.conclusion=="success" or .conclusion=="failure")][0].databaseId')
+          echo "Ejecución: $id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: Melarmonia-prueba
+          run-id: ${{ steps.ultimo.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Canciones de prueba
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          for pair in Uno:440 Dos:550 Tres:660; do
+            name=${pair%%:*}; freq=${pair##*:}
+            ffmpeg -loglevel error -f lavfi -i "sine=frequency=$freq:duration=120" \
+              -metadata title="Tono $name" -metadata artist="Prueba" -metadata album="Pruebas" \
+              -q:a 6 "tono-$name.mp3"
+          done
+      - name: Instalar Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Probar en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim
+          script: bash .github/scripts/verificar-reproduccion.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-verificacion
+          path: resultados
+          retention-days: 14

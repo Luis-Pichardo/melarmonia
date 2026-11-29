@@ -6,6 +6,11 @@ name: APK de prueba
 on:
   push:
     branches: [apk-prueba]
+    # Cambiar solo la prueba del emulador no recompila: lo hace "Verificar reproducción".
+    paths-ignore:
+      - .github/scripts/**
+      - .github/maestro/**
+      - .github/workflows/verificar-reproduccion.yml
   workflow_dispatch:
 
 jobs:
