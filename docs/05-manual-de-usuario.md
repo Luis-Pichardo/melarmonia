@@ -84,6 +84,7 @@ Mientras suena música, en la parte inferior verás una barra con la canción ac
 | Barra de progreso | Arrástrala para avanzar o retroceder |
 | Deslizar la carátula | Izquierda: siguiente · Derecha: anterior |
 | Deslizar hacia abajo | Cerrar el reproductor |
+| ⏹ (abajo a la izquierda) | Detener la música y vaciar la cola |
 
 ### Con la pantalla apagada
 La música sigue sonando. Puedes controlarla desde la **notificación** o la **pantalla de bloqueo**, donde verás el título, el artista y la carátula.
@@ -174,7 +175,7 @@ Ve a **Ajustes → Biblioteca**.
 
 ## 8.2 Acerca de
 
-En **Ajustes → Acerca de** verás la versión de la app, un enlace a este manual y las licencias del software que usa Melarmonía.
+En **Ajustes → Acerca de** verás la versión de la app, un enlace a este manual y los **Créditos**: quién hizo Melarmonía y, al final, el software de código abierto que usa.
 
 ## 9. Auriculares y Bluetooth
 

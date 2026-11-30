@@ -122,6 +122,11 @@ export default function AjustesScreen() {
             icon="info-outline"
             label="Versión"
             value={Constants.expoConfig?.version ?? '—'}
+            description={
+              typeof Constants.expoConfig?.extra?.compilacion === 'string'
+                ? `Compilación: ${Constants.expoConfig.extra.compilacion}`
+                : undefined
+            }
           />
           <SettingsRow
             icon="menu-book"
@@ -131,9 +136,10 @@ export default function AjustesScreen() {
             chevron
           />
           <SettingsRow
-            icon="gavel"
-            label="Licencias"
-            onPress={() => router.push('/ajustes/licencias')}
+            icon="favorite-border"
+            label="Créditos"
+            description="Quién hizo Melarmonía"
+            onPress={() => router.push('/ajustes/creditos')}
             chevron
           />
         </SettingsSection>

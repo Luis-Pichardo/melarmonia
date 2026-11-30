@@ -42,7 +42,7 @@ Mini reproductor (siempre visible si hay música) ──► Reproductor completo
 
 ### Listas
 - Arriba, el botón **+ Nueva lista**. Debajo, la lista fija **❤ Favoritos** (degradado de marca con un corazón) y las listas del usuario, con un mosaico de 4 carátulas y "N canciones", de la más reciente a la más antigua.
-- **Detalle de lista**: mosaico grande, nombre, número de canciones y duración total. Tiene **Reproducir**, **Aleatorio** y **Añadir canciones**; se reordena manteniendo pulsado o arrastrando desde ≡, y se quitan canciones deslizándolas. Desde ⋮ (arriba a la derecha) se puede añadir canciones, renombrar o borrar la lista, con confirmación.
+- **Detalle de lista**: mosaico grande, nombre, número de canciones y duración total. Tiene **Reproducir**, **Aleatorio** y **Añadir canciones**; se reordena manteniendo pulsado o arrastrando desde ≡, y se quitan canciones deslizándolas. Desde ⋮ (arriba a la derecha) se puede añadir canciones, renombrar o borrar la lista, con confirmación. Si la lista está vacía, solo se muestra el mensaje (el botón **Añadir canciones** ya está arriba).
 - **Detalle de Favoritos**: igual, pero sin reordenar, renombrar ni borrar. Deslizar una canción la quita de favoritos.
 - **Añadir canciones**: todas las canciones con buscador y casillas. Las que ya están en la lista aparecen marcadas y atenuadas. El botón de abajo dice cuántas se van a añadir.
 
@@ -52,7 +52,7 @@ Mini reproductor (siempre visible si hay música) ──► Reproductor completo
 | Apariencia | Tema (Oscuro / Claro / Sistema) · Color: 6 colores preparados en círculos con degradado y **Personalizado** |
 | Biblioteca | **Buscar música de nuevo** (con el total y la hora de la última búsqueda) · **Carpetas excluidas** (abre su pantalla) · **Duración mínima** (Todas / 15 s / 30 s / 60 s) |
 | Reproducción | Pausa al desconectar los auriculares (siempre activa) · Controles en la notificación (abre los ajustes del teléfono) |
-| Acerca de | Versión · Manual de usuario (se abre en el navegador) · Licencias |
+| Acerca de | Versión · Manual de usuario (se abre en el navegador) · Créditos |
 
 Los cambios de tema y color se aplican al instante en toda la app. Cambiar la duración mínima o las carpetas excluidas vuelve a buscar la música.
 
@@ -68,8 +68,11 @@ Los cambios de tema y color se aplican al instante en toda la app. Cambiar la du
 - **Añadir carpeta** (escribiendo un nombre o parte de la ruta) y **Restaurar las predeterminadas**.
 - **Carpetas con música**: cada carpeta con canciones y su número, con ⊘ para excluirla.
 
-### Licencias
-Lista del software de código abierto que usa la app, con su licencia. Tocar uno abre su página.
+### Créditos
+- Arriba, el logo, el nombre y la versión.
+- Bien visible: tarjeta **Desarrollada por Luis Pichardo**, desarrollador de software, San Pedro de Macorís, República Dominicana. Debajo, un texto de créditos.
+- Enlaces a GitHub (el perfil del desarrollador y el código de la app) y © del autor.
+- Al final, en letra pequeña: **Software de código abierto**, la lista de librerías con su licencia. Tocar una abre su página.
 
 ### Mini reproductor
 - Fijo sobre el menú inferior, también en los detalles de álbum y artista.
@@ -83,7 +86,7 @@ De arriba abajo:
 3. Título (`display`), artista y botón ❤ (en color `favorite` cuando está marcado).
 4. Barra de progreso, con el tiempo transcurrido y el total.
 5. Controles: 🔀 · ⏮ · **▶/⏸** · ⏭ · 🔁. El aleatorio y la repetición activos se ven en `accent` con un punto debajo.
-6. Botón **Cola** abajo a la derecha.
+6. Abajo: **Detener** (⏹, para la música y vacía la cola) a la izquierda y **Cola** a la derecha.
 - Fondo: degradado de `primaryDark` a `background`.
 - Deslizar hacia abajo en cualquier parte cierra el reproductor.
 

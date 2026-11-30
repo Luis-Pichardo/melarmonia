@@ -53,7 +53,7 @@ melarmonia/
 │   │           ├── index.tsx
 │   │           ├── color.tsx   # Color personalizado
 │   │           ├── carpetas.tsx
-│   │           └── licencias.tsx
+│   │           └── creditos.tsx
 │   ├── components/             # AppText, Screen, fila de canción, mini reproductor…
 │   ├── theme/                  # colors.ts, typography.ts, spacing.ts, ThemeProvider.tsx
 │   ├── storage/                # Ajustes y última reproducción (MMKV)
@@ -89,7 +89,7 @@ Archivo: `src/library/scanner.ts`.
 
 Archivo: `src/player/player.ts`.
 
-- La cola vive en el estado `usePlayer` y se pasa entera a un `AudioPlaylist` nativo. Así, el paso de una canción a otra, la notificación, la pantalla de bloqueo y los botones de los auriculares funcionan aunque la app esté en segundo plano.
+- La cola vive en el estado `usePlayer` y se pasa entera a **un único** `AudioPlaylist` nativo, que se crea una vez y vive toda la sesión. Para cambiar de cola se pausa, se vacía (`clear`) y se vuelve a llenar (`add`). **No se usa `destroy()`**: en expo-audio solo deja de seguir la lista y su reproductor sigue sonando, lo que provocaba dos canciones a la vez y música sin controles. Así, el paso de una canción a otra, la notificación, la pantalla de bloqueo y los botones de los auriculares funcionan aunque la app esté en segundo plano.
 - **Aleatorio:** se reordena la cola dejando primero la canción actual, y se guarda la cola original para poder quitarlo. Al activarlo o quitarlo, la lista nativa se vuelve a crear en la misma posición.
 - **Repetir:** desactivado / todas / una, que corresponden a `none` / `all` / `single` en la lista nativa.
 - **Anterior:** si van más de 3 s, vuelve al inicio de la canción.
